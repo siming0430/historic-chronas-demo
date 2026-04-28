@@ -1,0 +1,416 @@
+:root {
+    /* Color Palette */
+    --parchment: #e8dcc4;
+    --parchment-dark: #d4c3a3;
+    --ink-dark: #2c1e16;
+    --ink-medium: #4a3424;
+    --accent-red: #8b3a3a;
+    --accent-gold: #b38b4d;
+    --ui-bg: rgba(232, 220, 196, 0.95);
+    --border-color: #a88d6c;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    font-family: 'Lora', serif;
+    color: var(--ink-dark);
+    background-color: var(--parchment);
+    overflow: hidden;
+}
+
+main {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Map Section */
+#map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-color: #dcd0bc; /* Soft brown backing */
+}
+
+/* VINTAGE MAP FILTER - Transforms standard Leaflet tiles into aged parchment maps */
+.leaflet-layer, .leaflet-control-zoom {
+    filter: sepia(70%) hue-rotate(350deg) saturate(90%) brightness(95%) contrast(115%);
+}
+
+/* Ambient texture overlay for edge darkening */
+.ambient-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 500;
+    background: radial-gradient(circle, transparent 50%, rgba(44, 30, 22, 0.5) 150%);
+    mix-blend-mode: overlay;
+}
+
+/* Historical Borders Toggle Button */
+.borders-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 900;
+    background: rgba(245, 235, 210, 0.88);
+    border: 1.5px solid #8B6914;
+    border-radius: 6px;
+    color: #3a2a1a;
+    font-family: 'Lora', serif;
+    font-size: 0.82rem;
+    padding: 7px 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    transition: background 0.2s, transform 0.1s;
+    backdrop-filter: blur(4px);
+}
+.borders-btn:hover {
+    background: rgba(245, 235, 210, 1);
+    transform: scale(1.03);
+}
+.borders-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Bottom Timeline Panel */
+#timeline-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    /* Start mostly hidden, leaving only the top 45px visible. 
+       Formula: 100% (its height) + 20px (the bottom offset) - 45px (the peek amount) */
+    transform: translate(-50%, calc(100% + 20px - 45px));
+    width: 90%;
+    max-width: 600px;
+    background: var(--ui-bg);
+    border: 1px solid var(--accent-gold);
+    border-radius: 6px;
+    padding: 10px 20px;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 0 10px rgba(179, 139, 77, 0.1);
+    backdrop-filter: blur(5px);
+    opacity: 0.65;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease;
+}
+
+#timeline-panel:hover,
+#timeline-panel:focus-within {
+    transform: translate(-50%, 0);
+    opacity: 1;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.website-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    color: var(--accent-red);
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.6);
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+
+.subtitle {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--ink-medium);
+}
+
+.year-readout {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink-dark);
+}
+
+.controls-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.category-select {
+    font-family: 'Lora', serif;
+    background: var(--parchment);
+    border: 1px solid var(--accent-gold);
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 0.85rem;
+    color: var(--ink-dark);
+    cursor: pointer;
+    outline: none;
+}
+.category-select:focus {
+    box-shadow: 0 0 5px var(--accent-gold);
+}
+
+.timeline-container {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* Custom Range Slider */
+input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+}
+
+input[type=range]:focus {
+    outline: none;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--parchment-dark), var(--accent-gold), var(--parchment-dark));
+    border-radius: 2px;
+    border: 1px solid var(--ink-medium);
+}
+
+input[type=range]::-webkit-slider-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: var(--accent-red);
+    border: 2px solid var(--parchment);
+    box-shadow: 0 0 6px rgba(139, 58, 58, 0.8);
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -7px;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+}
+
+.instructions {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--ink-medium);
+}
+
+/* Hover City Tooltips */
+.city-tooltip {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background: var(--ui-bg);
+    border: 1px solid var(--accent-gold);
+    color: var(--ink-dark);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 1000;
+}
+
+.custom-marker-container:hover .city-tooltip {
+    opacity: 1;
+    animation: popupTooltip 0.3s ease-out forwards, floatPill 1.5s ease-in-out infinite alternate 0.3s;
+}
+
+@keyframes popupTooltip {
+    0% { opacity: 0; transform: translate(-50%, 10px); }
+    100% { opacity: 1; transform: translate(-50%, -5px); }
+}
+
+@keyframes floatPill {
+    0% { transform: translate(-50%, -5px); }
+    100% { transform: translate(-50%, -10px); }
+}
+
+/* HISTORIC EVENT CARDS (Customizing Leaflet Popups) */
+.leaflet-popup-content-wrapper {
+    background: var(--ui-bg) !important;
+    border: 2px solid var(--border-color) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4) !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-tip {
+    background: var(--ui-bg) !important;
+    border: 1px solid var(--border-color);
+}
+
+.leaflet-popup-content {
+    margin: 0 !important;
+    width: 260px !important;
+}
+
+/* Inner Card Structure */
+.event-card {
+    padding: 16px;
+}
+
+.event-card-header {
+    border-bottom: 1px solid var(--accent-gold);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.event-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    color: var(--accent-red);
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+}
+
+.event-card-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--ink-medium);
+    font-style: italic;
+}
+
+.event-card-year {
+    font-weight: 600;
+    color: var(--ink-dark);
+}
+
+.event-card-desc {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--ink-dark);
+}
+
+/* Enhanced Custom Event Dots */
+.custom-marker-container {
+    background: transparent;
+    border: none;
+    overflow: visible !important;
+}
+
+.custom-marker-container:hover {
+    z-index: 9999 !important;
+}
+
+.event-dot {
+    --dot-color: var(--accent-red);
+    --dot-shadow: rgba(139, 58, 58, 0.8);
+    --dot-halo: rgba(139, 58, 58, 0.9);
+    width: 14px;
+    height: 14px;
+    background-color: var(--dot-color);
+    border: 2px solid var(--dot-color);
+    border-radius: 50%;
+    box-shadow: 0 0 10px 2px var(--dot-shadow), inset 0 0 4px rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0; /* Default invisible before spark animation */
+}
+
+.event-dot.cat-conflict {
+    --dot-color: #8b3a3a;
+    --dot-shadow: rgba(139, 58, 58, 0.8);
+    --dot-halo: rgba(139, 58, 58, 0.9);
+}
+.event-dot.cat-culture {
+    --dot-color: #724c91;
+    --dot-shadow: rgba(114, 76, 145, 0.8);
+    --dot-halo: rgba(114, 76, 145, 0.9);
+}
+.event-dot.cat-disasters {
+    --dot-color: #cf5c36;
+    --dot-shadow: rgba(207, 92, 54, 0.8);
+    --dot-halo: rgba(207, 92, 54, 0.9);
+}
+.event-dot.cat-politics {
+    --dot-color: #3b5a7a;
+    --dot-shadow: rgba(59, 90, 122, 0.8);
+    --dot-halo: rgba(59, 90, 122, 0.9);
+}
+.event-dot.cat-science {
+    --dot-color: #436f52;
+    --dot-shadow: rgba(67, 111, 82, 0.8);
+    --dot-halo: rgba(67, 111, 82, 0.9);
+}
+
+.event-dot:hover {
+    transform: scale(1.4);
+    box-shadow: 0 0 15px 4px var(--dot-halo);
+}
+
+/* Spark Animations */
+.spark-in {
+    animation: sparkFadeIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.spark-in.blink {
+    animation: sparkFadeIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, dotBlink 1s 0.8s infinite alternate;
+}
+
+@keyframes dotBlink {
+    0% { opacity: 0.3; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 15px 4px var(--dot-halo); }
+}
+
+.spark-out {
+    animation: ashCrumble 0.8s ease-in forwards;
+}
+
+@keyframes sparkFadeIn {
+    0% { transform: scale(0); opacity: 0; filter: brightness(2); }
+    40% { transform: scale(1.8); opacity: 1; filter: brightness(1.5); }
+    100% { transform: scale(1); opacity: 0.9; filter: brightness(1); }
+}
+
+@keyframes ashCrumble {
+    0% { transform: scale(1) translateY(0); opacity: 0.9; }
+    20% { transform: scale(1.2) translateY(-2px); opacity: 1; background-color: #ff5500; border-color: #ffaa00; box-shadow: 0 0 15px 5px #ff5500; filter: blur(0px); }
+    60% { transform: scale(0.6) translateY(-15px); opacity: 0.7; background-color: #aa1100; border-color: transparent; box-shadow: -10px -15px 4px -2px #ffaa00, 10px -12px 6px -2px #ff5500, 0 -20px 8px -2px #aa1100; filter: blur(2px); }
+    100% { transform: scale(0) translateY(-30px); opacity: 0; box-shadow: -20px -30px 8px -4px #ffaa00, 20px -35px 8px -4px #ff5500, 0 -45px 8px -4px #aa1100; filter: blur(5px); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    #ui-panel {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: none;
+        padding: 15px;
+    }
+    .leaflet-popup-content {
+        width: 260px !important;
+    }
+    .website-title {
+        font-size: 1.8rem;
+    }
+}

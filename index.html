@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicles of Time | Historical Events Map</title>
+    <meta name="description" content="Explore historic events on an interactive world map.">
+    
+    <!-- Google Fonts for typography (Vintage look) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS for Map structure -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .borders-tooltip {
+            background: rgba(245, 235, 210, 0.92);
+            border: 1px solid #8B6914;
+            border-radius: 4px;
+            color: #3a2a1a;
+            font-family: 'Lora', serif;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <!-- The Map Container -->
+        <div id="map"></div>
+        
+        <!-- The User Interface Overlay: Timeline -->
+        <div id="timeline-panel">
+            <header class="timeline-header">
+                <div>
+                    <h1 class="website-title">Chronicles of Time</h1>
+                    <p class="subtitle">A Journey Through History</p>
+                </div>
+                <div class="controls-right">
+                    <select id="categoryFilter" class="category-select">
+                        <option value="All">All Categories</option>
+                        <option value="Conflict & Wars">Conflict & Wars</option>
+                        <option value="Culture & Religion">Culture & Religion</option>
+                        <option value="Disasters">Disasters</option>
+                        <option value="Politics & Empires">Politics & Empires</option>
+                        <option value="Science & Exploration">Science & Exploration</option>
+                    </select>
+                    <div class="year-readout" id="yearReadout">All Events</div>
+                </div>
+            </header>
+            
+            <div class="timeline-container">
+                <input type="range" id="timeSlider" min="-1" max="8" value="-1" step="1">
+            </div>
+            
+            <p class="instructions">Drag the timeline to travel through time. Sparks reveal historic moments.</p>
+        </div>
+        
+        <!-- Ambient texture to give screen overall vintage feel -->
+        <div class="ambient-overlay"></div>
+
+        <!-- Floating Button: Toggle Historical Borders -->
+        <button id="toggleBorders" class="borders-btn">🗺 Show Borders</button>
+
+    </main>
+    
+    <!-- Leaflet JS for Map functionality -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="events.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
